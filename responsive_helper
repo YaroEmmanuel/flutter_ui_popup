@@ -1,0 +1,58 @@
+import 'package:flutter/material.dart';
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb;
+
+class ResponsiveHelper
+{
+  final BuildContext context;
+  ResponsiveHelper(this.context);
+
+  // Get screen width and height
+  double get width => MediaQuery.of(context).size.width;
+  double get height => MediaQuery.of(context).size.height;
+
+  // Breakpoints
+  bool get isMobile => width < 600;
+  bool get isTablet => width >= 600 && width < 1024;
+  bool get isDesktop => width >= 1024;
+
+  // Platform checks
+  bool get isAndroid => !kIsWeb && Platform.isAndroid;
+  bool get isIOS => !kIsWeb && Platform.isIOS;
+  bool get isWeb => kIsWeb;
+
+  // Responsive value based on screen size
+  T value<T>({required T mobile, T? tablet, T? desktop})
+  {
+    if (isDesktop && desktop != null) return desktop;
+    if (isTablet && tablet != null) return tablet;
+    return mobile;
+  }
+
+  // Scale sizes proportionally
+  double scale(double size)
+  {
+    // Base width for scaling (e.g., design for 375px mobile)
+    const baseWidth = 375.0;
+    return (width / baseWidth) * size;
+  }
+
+  // Responsive padding
+  EdgeInsets padding({double? mobile, double? tablet, double? desktop})
+  {
+    final val = value(mobile: mobile ?? 16.0, tablet: tablet ?? 24.0, desktop: desktop ?? 32.0);
+    return EdgeInsets.all(val);
+  }
+
+  // Responsive font size
+  double fontSize({double? mobile, double? tablet, double? desktop,})
+  {
+    return value(mobile: mobile ?? 14.0, tablet: tablet ?? 16.0, desktop: desktop ?? 18.0);
+  }
+}
+
+// Extension for easier access
+extension ResponsiveContext on BuildContext
+{
+  ResponsiveHelper get responsive => ResponsiveHelper(this);
+}
